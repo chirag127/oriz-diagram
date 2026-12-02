@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
-import AstroPwa from '@vite-pwa/astro'
+import { AstroPWAIntegration as AstroPwa } from '@vite-pwa/astro'
 
 export default defineConfig({
   site: 'https://diagram.oriz.in',
@@ -59,12 +59,14 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
+      generateSW: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,json}'],
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /(?:g4f\.dev|pollinations\.ai)/.test(url.host),
+            urlPattern: ({ url }) => {
+              return /(?:g4f\.dev|pollinations\.ai)/.test(url.host)
+            },
             handler: 'NetworkFirst',
             options: {
               cacheName: 'dg-ai',

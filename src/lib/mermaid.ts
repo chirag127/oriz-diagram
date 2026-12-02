@@ -17,7 +17,9 @@ async function getMermaid(): Promise<MermaidApi> {
         securityLevel: 'strict',
         theme: preferDark() ? 'dark' : 'default',
         fontFamily: 'Inter Variable, system-ui, sans-serif',
-        flowchart: { htmlLabels: true, curve: 'basis' },
+        // Native SVG labels keep canvas-based PNG exports origin-clean.
+        htmlLabels: false,
+        flowchart: { curve: 'basis' },
       })
       return api
     })

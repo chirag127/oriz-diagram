@@ -50,8 +50,11 @@ Client-only Astro static build · React 19 islands · Tailwind v4 · `mermaid` �
 
 ## Develop
 
+Use Node.js 24 LTS (CI), or a supported Node.js version matching `package.json`.
+Dependencies install from the registry using the committed lockfile; no sibling design-system checkout is required.
+
 ```bash
-npm install --legacy-peer-deps
+npm ci
 npm run dev      # local dev
 npm run build    # static build -> dist/
 npm test         # vitest (pure logic)
