@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Alert, AlertDescription, AlertTitle, Badge, Button, Card, Label, Textarea } from '@chirag127/oriz-shell'
 import { downloadBlob, onDropZone, readAsText } from '../lib/file'
 import { TEMPLATES, slugForFile, type Template } from '../lib/templates'
 import { svgToBlob, svgToPngBlob } from '../lib/export'
@@ -168,75 +169,80 @@ export default function Editor() {
       <div className="dg-toolbar" role="toolbar" aria-label="Templates and actions">
         <div className="dg-templates" role="group" aria-label="Diagram templates">
           {TEMPLATES.map((t) => (
-            <button
+            <Button
               key={t.id}
               type="button"
-              className={`dg-chip${activeTpl === t.id ? ' dg-chip--active' : ''}`}
+              size="sm"
+              variant={activeTpl === t.id ? 'default' : 'outline'}
+              className="rounded-full"
               aria-pressed={activeTpl === t.id}
               onClick={() => pickTemplate(t)}
             >
               {t.label}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="dg-actions">
-          <button type="button" className="dg-btn" onClick={startGenerate}>
+          <Button type="button" variant="outline" onClick={startGenerate}>
             <span aria-hidden>✦</span> AI: describe
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="dg-btn"
+            variant="outline"
             onClick={startFix}
             disabled={aiTask === 'fix' || status !== 'error'}
             title="Ask AI to fix the current syntax error"
           >
             {aiTask === 'fix' ? 'Fixing…' : 'AI: fix syntax'}
-          </button>
-          <button type="button" className="dg-btn" onClick={copyCode}>Copy code</button>
-          <button type="button" className="dg-btn" onClick={exportSvg} disabled={!svg}>Export SVG</button>
-          <button type="button" className="dg-btn dg-btn--primary" onClick={exportPng} disabled={!svg}>Export PNG</button>
+          </Button>
+          <Button type="button" variant="outline" onClick={copyCode}>Copy code</Button>
+          <Button type="button" variant="outline" onClick={exportSvg} disabled={!svg}>Export SVG</Button>
+          <Button type="button" onClick={exportPng} disabled={!svg}>Export PNG</Button>
         </div>
       </div>
 
       {aiOpen && (
-        <div className="dg-ai-panel dg-panel">
-          <label htmlFor="dg-ai-prompt" className="dg-ai-label">
+        <Card className="gap-0 p-4">
+          <Label htmlFor="dg-ai-prompt" className="mb-2 block font-semibold">
             Describe your process in plain English — AI writes the Mermaid for you
-          </label>
-          <div className="dg-ai-row">
-            <textarea
+          </Label>
+          <div className="flex flex-wrap items-stretch gap-3">
+            <Textarea
               id="dg-ai-prompt"
-              className="dg-ai-input"
+              className="min-h-16 flex-[1_1_20rem] resize-y"
               rows={2}
               placeholder="e.g. User signs up, verifies email, then can log in; if verification fails, retry up to 3 times"
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
             />
-            <div className="dg-ai-buttons">
-              <button
+            <div className="flex flex-col gap-2">
+              <Button
                 type="button"
-                className="dg-btn dg-btn--primary"
                 onClick={submitGenerate}
                 disabled={aiTask === 'generate' || !aiPrompt.trim()}
               >
                 {aiTask === 'generate' ? 'Thinking…' : 'Generate'}
-              </button>
-              <button type="button" className="dg-btn" onClick={() => setAiOpen(false)}>Close</button>
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setAiOpen(false)}>Close</Button>
             </div>
           </div>
-          <p className="dg-ai-note">AI is optional polish. If providers are down, keep editing by hand — nothing breaks.</p>
-        </div>
+          <p className="mt-2 text-xs text-muted-foreground">AI is optional polish. If providers are down, keep editing by hand — nothing breaks.</p>
+        </Card>
       )}
-      {aiError && <p className="dg-ai-error" role="status">{aiError}</p>}
+      {aiError && (
+        <Alert variant="destructive" role="status">
+          <AlertDescription>{aiError}</AlertDescription>
+        </Alert>
+      )}
 
       <div className="dg-split">
-        <div className="dg-pane dg-panel">
+        <Card className="dg-pane gap-0 overflow-hidden p-0">
           <div className="dg-pane-head">
-            <span className="dg-node-badge">code</span>
+            <Badge variant="outline" className="uppercase">code</Badge>
             <span className="dg-pane-meta">{lineCount} lines</span>
           </div>
-          <textarea
-            className="dg-code-input"
+          <Textarea
+            className="dg-code-input rounded-none border-0 shadow-none"
             spellCheck={false}
             value={code}
             onChange={(e) => {
@@ -245,18 +251,18 @@ export default function Editor() {
             }}
             aria-label="Mermaid diagram source"
           />
-        </div>
+        </Card>
 
-        <div className="dg-pane dg-panel" ref={dropRef}>
+        <Card className="dg-pane gap-0 overflow-hidden p-0" ref={dropRef}>
           <div className="dg-pane-head">
-            <span className="dg-node-badge">preview</span>
+            <Badge variant="outline" className="uppercase">preview</Badge>
             <span className="dg-pane-meta" aria-live="polite">
               {status === 'rendering' ? 'rendering…' : status === 'error' ? 'error' : status === 'ok' ? 'valid' : 'ready'}
             </span>
             <span className="dg-zoom">
-              <button type="button" className="dg-icon-btn" onClick={() => setZoom((z) => Math.max(0.25, +(z - 0.25).toFixed(2)))} aria-label="Zoom out">−</button>
+              <Button type="button" variant="outline" size="icon-xs" onClick={() => setZoom((z) => Math.max(0.25, +(z - 0.25).toFixed(2)))} aria-label="Zoom out">−</Button>
               <span className="dg-zoom-val">{Math.round(zoom * 100)}%</span>
-              <button type="button" className="dg-icon-btn" onClick={() => setZoom((z) => Math.min(4, +(z + 0.25).toFixed(2)))} aria-label="Zoom in">+</button>
+              <Button type="button" variant="outline" size="icon-xs" onClick={() => setZoom((z) => Math.min(4, +(z + 0.25).toFixed(2)))} aria-label="Zoom in">+</Button>
             </span>
           </div>
 
@@ -268,11 +274,13 @@ export default function Editor() {
               </div>
             )}
             {status === 'error' && !libLoading && (
-              <div className="dg-error-box" role="alert">
-                <strong>Syntax error</strong>
-                <pre>{error}</pre>
-                <p>Fix the code, pick a template, or hit <em>AI: fix syntax</em>.</p>
-              </div>
+              <Alert variant="destructive" className="max-w-[46ch]">
+                <AlertTitle>Syntax error</AlertTitle>
+                <AlertDescription>
+                  <pre className="dg-error-pre">{error}</pre>
+                  <p>Fix the code, pick a template, or hit <em>AI: fix syntax</em>.</p>
+                </AlertDescription>
+              </Alert>
             )}
             {status !== 'error' && !svg && !libLoading && (
               <div className="dg-empty">
@@ -290,7 +298,7 @@ export default function Editor() {
               />
             )}
           </div>
-        </div>
+        </Card>
       </div>
     </section>
   )

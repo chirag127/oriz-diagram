@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro'
 import SideNav from '../components/SideNav.astro'
 import Editor from '../components/Editor.tsx'
+import { Badge, Card } from '@chirag127/oriz-shell'
 
 const notes = [
   { tag: 'Private', text: 'Rendering, validation and export run client-side. Your source is never uploaded, and it works offline once loaded.' },
@@ -24,9 +25,11 @@ const notes = [
         <h2 class="text-xl font-semibold">Why oriz-diagram</h2>
         <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
           {notes.map((n) => (
-            <li class="rounded-lg border bg-card p-4">
-              <p class="text-sm text-muted-foreground">{n.tag}</p>
-              <p class="mt-1">{n.text}</p>
+            <li>
+              <Card className="h-full gap-1 p-4">
+                <div><Badge variant="outline">{n.tag}</Badge></div>
+                <p class="mt-1">{n.text}</p>
+              </Card>
             </li>
           ))}
         </ul>
