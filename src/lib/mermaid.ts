@@ -5,7 +5,7 @@ let mermaidPromise: Promise<MermaidApi> | null = null
 let counter = 0
 
 function preferDark(): boolean {
-  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
+  return typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
 }
 
 async function getMermaid(): Promise<MermaidApi> {
@@ -16,7 +16,7 @@ async function getMermaid(): Promise<MermaidApi> {
         startOnLoad: false,
         securityLevel: 'strict',
         theme: preferDark() ? 'dark' : 'default',
-        fontFamily: 'Inter Variable, system-ui, sans-serif',
+        fontFamily: 'ui-sans-serif, system-ui, sans-serif',
         flowchart: { htmlLabels: true, curve: 'basis' },
       })
       return api

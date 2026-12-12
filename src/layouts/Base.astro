@@ -1,7 +1,9 @@
 ---
-import OzToolShell from '@chirag127/oz-chrome/components/OzToolShell.astro'
-import '../styles/theme.css'
+import '../styles/global.css'
 import '../styles/editor.css'
+import BaseShell from '@chirag127/oriz-shell/BaseLayout.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
 
 interface Props {
   title?: string
@@ -9,53 +11,46 @@ interface Props {
 }
 const SITE_URL = 'https://diagram.oriz.in'
 const {
-  title = 'oriz-diagram — free online Mermaid diagram editor, no signup',
-  description = 'Free online Mermaid diagram maker — write flowcharts, sequence, ER, Gantt & class diagrams as code and export clean SVG/PNG. 100% in your browser, no upload, no signup.',
+  title = 'oriz-diagram: free online Mermaid diagram editor, no signup',
+  description = 'Free online Mermaid diagram maker. Write flowcharts, sequence, ER, Gantt and class diagrams as code and export clean SVG or PNG. 100% in your browser, no upload, no signup.',
 } = Astro.props
-const canonical = new URL(Astro.url.pathname, SITE_URL).href
 const ogImage = new URL('/og.png', SITE_URL).href
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'oriz-diagram',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Web',
-  url: SITE_URL,
-  description,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-}
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'oriz-diagram',
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Web',
+    url: SITE_URL,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+]
+const nav = [
+  { label: 'Editor', href: '/#editor' },
+  { label: 'Why', href: '/#why' },
+]
+const more = [
+  { label: 'Mermaid', href: 'https://mermaid.js.org/' },
+  { label: 'Source', href: 'https://github.com/chirag127/oriz-diagram' },
+]
 ---
-
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+<BaseShell title={title} description={description} siteName="Oriz Diagram" siteUrl={SITE_URL} jsonLd={jsonLd}>
+  <Fragment slot="head">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content="oriz.in" />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#1f6bff" />
     <script>
       import { registerSW } from 'virtual:pwa-register'
       registerSW({ immediate: true })
     </script>
-  </head>
-  <body>
-    <OzToolShell site="diagram" title="Diagram-as-code" mainClass="dg-container">
-      <slot />
-    </OzToolShell>
-  </body>
-</html>
+  </Fragment>
+  <Header slot="header" name="Oriz Diagram" homeHref="/" section="Diagram" nav={nav} />
+  <Footer slot="footer" name="Oriz Diagram" blurb="Diagram-as-code studio. Everything runs in your browser." sectionTitle="Diagram" links={nav} more={more} credit="Free, no signup." />
+  <slot />
+</BaseShell>

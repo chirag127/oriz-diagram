@@ -3,11 +3,13 @@ import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
-import AstroPwa from '@vite-pwa/astro'
+import { AstroPWAIntegration as AstroPwa } from '@vite-pwa/astro'
 
 export default defineConfig({
   site: 'https://diagram.oriz.in',
   output: 'static',
+  trailingSlash: 'always',
+  build: { format: 'directory' },
   vite: {
     plugins: [tailwindcss()],
   },
@@ -30,8 +32,8 @@ export default defineConfig({
         lang: 'en',
         dir: 'ltr',
         categories: ['productivity'],
-        theme_color: '#1f6bff',
-        background_color: '#eef2f8',
+        theme_color: '#0a0a0a',
+        background_color: '#ffffff',
         icons: [
           { src: '/icons/icon-192.png', type: 'image/png', sizes: '192x192', purpose: 'any' },
           { src: '/icons/icon-256.png', type: 'image/png', sizes: '256x256', purpose: 'any' },
@@ -64,7 +66,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /(?:g4f\.dev|pollinations\.ai)/.test(url.host),
+            urlPattern: /^https:\/\/[^/]*(?:g4f\.dev|pollinations\.ai)\//,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'dg-ai',
@@ -74,8 +76,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: ({ url }) =>
-              url.origin === self.location.origin && !url.pathname.startsWith('/api/'),
+            urlPattern: /^https?:\/\/(?:diagram\.oriz\.in|localhost(?::\d+)?)\/(?!api\/)/,
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'dg-shell' },
           },
